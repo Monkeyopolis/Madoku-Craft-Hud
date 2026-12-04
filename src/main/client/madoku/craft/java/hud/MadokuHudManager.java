@@ -30,7 +30,7 @@ public final class MadokuHudManager {
 
 	static boolean hasRenderablePlayer(Minecraft client) {
 		return client != null && client.level != null && client.player != null
-			&& !client.gui.hud.isHidden() && !client.player.isSpectator();
+			&& !client.options.hideGui && !client.player.isSpectator();
 	}
 
 	public static int clamp(int value, int min, int max) {

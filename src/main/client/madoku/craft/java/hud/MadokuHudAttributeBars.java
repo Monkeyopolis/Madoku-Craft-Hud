@@ -1,6 +1,6 @@
 package madoku.craft.java.hud;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.fabricmc.loader.api.FabricLoader;
 import madoku.craft.mixin.hud.GuiAccessor;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -10,7 +10,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -81,12 +81,12 @@ public final class MadokuHudAttributeBars {
 		initialized = false;
 	}
 
-	private static void renderHealth(GuiGraphicsExtractor context, DeltaTracker tickCounter, HudElement oldElement) {
+	private static void renderHealth(GuiGraphics context, DeltaTracker tickCounter, HudElement oldElement) {
 		Minecraft client = Minecraft.getInstance();
 		LocalPlayer player = client.player;
 		ClientLevel level = client.level;
 		if (!hasPlayer(player, level) || !HudConfigManager.isEnabled("health")) {
-			oldElement.extractRenderState(context, tickCounter);
+			oldElement.render(context, tickCounter);
 			return;
 		}
 
@@ -99,7 +99,7 @@ public final class MadokuHudAttributeBars {
 		// max health exceeds 20, even though Madoku renders only one row.
 		int y = context.guiHeight() - HEALTH_BAR_Y_OFFSET;
 		Gui gui = client.gui;
-		int guiTicks = gui.hud.getGuiTicks();
+		int guiTicks = gui.getGuiTicks();
 		if (isHealthBlinking(gui, guiTicks)) y -= 1;
 		context.blitSprite(GUI_PIPELINE, HEART_EMPTY_TEXTURE, x, y, ICON_SIZE, ICON_SIZE);
 		Identifier fill = healthPercent < 0.9F ? HEART_HALF_TEXTURE : HEART_FILL_TEXTURE;
@@ -109,12 +109,12 @@ public final class MadokuHudAttributeBars {
 		drawText(context, client, "Health: " + format(effectiveHealth) + "/" + format(maxHealth), x + ICON_SIZE + TEXT_SPACING, y + 1);
 	}
 
-	private static void renderHunger(GuiGraphicsExtractor context, DeltaTracker tickCounter, HudElement oldElement) {
+	private static void renderHunger(GuiGraphics context, DeltaTracker tickCounter, HudElement oldElement) {
 		Minecraft client = Minecraft.getInstance();
 		LocalPlayer player = client.player;
 		ClientLevel level = client.level;
 		if (!hasPlayer(player, level) || !HudConfigManager.isEnabled("hunger")) {
-			oldElement.extractRenderState(context, tickCounter);
+			oldElement.render(context, tickCounter);
 			return;
 		}
 
@@ -134,12 +134,12 @@ public final class MadokuHudAttributeBars {
 		drawText(context, client, text, x + ICON_SIZE + TEXT_SPACING, y + 1);
 	}
 
-	private static void renderArmor(GuiGraphicsExtractor context, DeltaTracker tickCounter, HudElement oldElement) {
+	private static void renderArmor(GuiGraphics context, DeltaTracker tickCounter, HudElement oldElement) {
 		Minecraft client = Minecraft.getInstance();
 		LocalPlayer player = client.player;
 		ClientLevel level = client.level;
 		if (!hasPlayer(player, level) || !HudConfigManager.isEnabled("armor")) {
-			oldElement.extractRenderState(context, tickCounter);
+			oldElement.render(context, tickCounter);
 			return;
 		}
 
@@ -157,12 +157,12 @@ public final class MadokuHudAttributeBars {
 		drawText(context, client, "Armor: " + format(armor), x + ICON_SIZE + TEXT_SPACING, y + 1);
 	}
 
-	private static void renderOxygen(GuiGraphicsExtractor context, DeltaTracker tickCounter, HudElement oldElement) {
+	private static void renderOxygen(GuiGraphics context, DeltaTracker tickCounter, HudElement oldElement) {
 		Minecraft client = Minecraft.getInstance();
 		LocalPlayer player = client.player;
 		ClientLevel level = client.level;
 		if (!hasPlayer(player, level) || !HudConfigManager.isEnabled()) {
-			oldElement.extractRenderState(context, tickCounter);
+			oldElement.render(context, tickCounter);
 			return;
 		}
 
@@ -210,23 +210,23 @@ public final class MadokuHudAttributeBars {
 	private static boolean hasPlayer(LocalPlayer player, ClientLevel level) {
 		Minecraft client = Minecraft.getInstance();
 		return player != null && level != null && client.gui != null
-			&& !client.gui.hud.isHidden() && !player.isSpectator();
+			&& !client.options.hideGui && !player.isSpectator();
 	}
 
-	private static void hideVanilla(GuiGraphicsExtractor context, DeltaTracker tickCounter, HudElement oldElement) {
+	private static void hideVanilla(GuiGraphics context, DeltaTracker tickCounter, HudElement oldElement) {
 		context.pose().pushMatrix();
 		context.pose().translate(-10000.0F, -10000.0F);
-		oldElement.extractRenderState(context, tickCounter);
+		oldElement.render(context, tickCounter);
 		context.pose().popMatrix();
 	}
 
 	private static boolean isHealthBlinking(Gui gui, int ticks) {
-		long blinkTime = ((GuiAccessor) gui.hud).madokuCraft$getHealthBlinkTime();
+		long blinkTime = ((GuiAccessor) gui).madokuCraft$getHealthBlinkTime();
 		return blinkTime > ticks && ((blinkTime - ticks) / 3L) % 2L == 1L;
 	}
 
 	private static int computeRightAlignedX(
-		GuiGraphicsExtractor context,
+		GuiGraphics context,
 		Minecraft client,
 		String text,
 		String baseline,
@@ -237,10 +237,10 @@ public final class MadokuHudAttributeBars {
 		return baseX + Math.round((client.font.width(baseline) - client.font.width(text)) * TEXT_SCALE);
 	}
 
-	private static void drawText(GuiGraphicsExtractor context, Minecraft client, String text, int x, int y) {
+	private static void drawText(GuiGraphics context, Minecraft client, String text, int x, int y) {
 		context.pose().pushMatrix();
 		context.pose().scale(TEXT_SCALE, TEXT_SCALE);
-		context.text(client.font, text, Math.round(x / TEXT_SCALE), Math.round(y / TEXT_SCALE), COLOR, true);
+		context.drawString(client.font, text, Math.round(x / TEXT_SCALE), Math.round(y / TEXT_SCALE), COLOR, true);
 		context.pose().popMatrix();
 	}
 

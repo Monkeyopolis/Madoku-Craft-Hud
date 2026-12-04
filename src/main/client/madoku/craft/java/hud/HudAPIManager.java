@@ -11,7 +11,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
@@ -35,7 +35,7 @@ public final class HudAPIManager {
 		@Override public Bounds bounds(Minecraft client, int x, int y) { return worldHudBounds(client, x, y); }
 		@Override public boolean isEnabled(Minecraft client) { return HudConfigManager.isEnabled(); }
 		@Override public boolean isVisible(Minecraft client) { return !visibleWorldLines(client).isEmpty(); }
-		@Override public void renderEditor(GuiGraphicsExtractor context, Minecraft client, int x, int y) {
+		@Override public void renderEditor(GuiGraphics context, Minecraft client, int x, int y) {
 			renderWorldHud(context, client, x, y, true);
 		}
 		@Override public String displayName() { return "World HUD"; }
@@ -56,14 +56,14 @@ public final class HudAPIManager {
 		worldHudSnapshot = EMPTY_SNAPSHOT;
 	}
 
-	static void renderWorldHud(GuiGraphicsExtractor context, DeltaTracker tickCounter) {
+	static void renderWorldHud(GuiGraphics context, DeltaTracker tickCounter) {
 		Minecraft client = Minecraft.getInstance();
 		if (UiLayoutAPIManager.isEditMode()) return;
 		UiLayoutAPIManager.Position position = UiLayoutAPIManager.position(WORLD_HUD_LAYOUT);
 		renderWorldHud(context, client, position.x(), position.y(), false);
 	}
 
-	private static void renderWorldHud(GuiGraphicsExtractor context, Minecraft client, int x, int y, boolean editing) {
+	private static void renderWorldHud(GuiGraphics context, Minecraft client, int x, int y, boolean editing) {
 		if (!HudConfigManager.isEnabled() || !hasRenderableWorldHudPlayer(client, editing)) return;
 		WorldHudSnapshot snapshot = getWorldHudSnapshot(client);
 		for (int index = 0; index < snapshot.lines().size(); index++) {
@@ -72,12 +72,12 @@ public final class HudAPIManager {
 		}
 	}
 
-	private static void drawWorldLine(GuiGraphicsExtractor context, Minecraft client, int originX, int originY, WorldLine line, int lineIndex, int lineHeight) {
+	private static void drawWorldLine(GuiGraphics context, Minecraft client, int originX, int originY, WorldLine line, int lineIndex, int lineHeight) {
 		context.pose().pushMatrix();
 		context.pose().translate(originX, originY + (lineHeight * lineIndex));
 		context.pose().scale(WORLD_HUD_SCALE, WORLD_HUD_SCALE);
-		context.text(client.font, line.prefix(), 0, 0, COLOR, true);
-		context.text(client.font, line.value(), line.prefixWidth(), 0, line.valueColor(), true);
+		context.drawString(client.font, line.prefix(), 0, 0, COLOR, true);
+		context.drawString(client.font, line.value(), line.prefixWidth(), 0, line.valueColor(), true);
 		context.pose().popMatrix();
 	}
 
@@ -117,7 +117,7 @@ public final class HudAPIManager {
 			hour = HudPayloadManager.getServerHour();
 			minute = HudPayloadManager.getServerMinute();
 		} else {
-			long dayTime = level.getOverworldClockTime();
+			long dayTime = level.getDayTime();
 			day = TimeAPIManager.getDay(dayTime);
 			int totalMinutes = TimeAPIManager.getTotalMinutes(dayTime);
 			hour = totalMinutes / 60;
@@ -179,7 +179,7 @@ public final class HudAPIManager {
 
 	private static boolean hasRenderableWorldHudPlayer(Minecraft client, boolean editing) {
 		return client != null && client.level != null && client.player != null
-			&& (editing || (client.gui != null && !client.gui.hud.isHidden()))
+			&& (editing || (client.gui != null && !client.options.hideGui))
 			&& !client.player.isSpectator();
 	}
 

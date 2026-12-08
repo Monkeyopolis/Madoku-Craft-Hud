@@ -174,6 +174,7 @@ public final class MadokuHudAttributeBars {
 		int maxAir = Math.max(1, player.getMaxAirSupply());
 		int air = clamp(player.getAirSupply(), 0, maxAir);
 		boolean renderOxygen = oxygenEnabled && (air < maxAir || player.isEyeInFluid(FluidTags.WATER));
+		int airBarHeight = HudStatusBarHeightRegistry.getHeight(VanillaHudElements.AIR_BAR);
 		if (!renderOxygen && !luckEnabled) {
 			return;
 		}
@@ -193,12 +194,10 @@ public final class MadokuHudAttributeBars {
 		if (!renderOxygen) {
 			x += LUCK_HORIZONTAL_OFFSET;
 		}
-		int y = context.guiHeight() - HudStatusBarHeightRegistry.getHeight(VanillaHudElements.AIR_BAR);
-		if (!renderOxygen) {
-			// The vanilla air provider is zero-height outside water. Luck still
-			// occupies that row, above the hunger row.
-			y -= STATUS_BAR_ROW_HEIGHT;
-		}
+		// Use the air-bar row itself for Luck. The registered air-bar height can
+		// be zero when vanilla oxygen is hidden or one row when it is active; in
+		// either case Luck must occupy that same row instead of being shifted up.
+		int y = context.guiHeight() - Math.max(STATUS_BAR_ROW_HEIGHT, airBarHeight);
 		if (renderOxygen) {
 			context.blitSprite(GUI_PIPELINE, icon, x, y, ICON_SIZE, ICON_SIZE);
 		} else {

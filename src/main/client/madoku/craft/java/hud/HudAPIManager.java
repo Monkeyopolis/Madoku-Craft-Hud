@@ -9,7 +9,6 @@ import madoku.craft.java.core.ui.UiLayoutElement;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -56,7 +55,7 @@ public final class HudAPIManager {
 		worldHudSnapshot = EMPTY_SNAPSHOT;
 	}
 
-	static void renderWorldHud(GuiGraphicsExtractor context, DeltaTracker tickCounter) {
+	static void renderWorldHud(GuiGraphicsExtractor context) {
 		Minecraft client = Minecraft.getInstance();
 		if (UiLayoutAPIManager.isEditMode()) return;
 		UiLayoutAPIManager.Position position = UiLayoutAPIManager.position(WORLD_HUD_LAYOUT);

@@ -4,9 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
   "client": [
-    "hud.GuiAccessor",
-    "season.BiomeSeasonalPrecipitationMixin",
-    "season.LevelSeasonalWeatherClientMixin"
+	    "hud.GuiAccessor"
   ],
   "injectors": { "defaultRequire": 1 }
 }

@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "madoku-craft-hud",
+	"version": "${version}",
+	"name": "Madoku Craft: Hud",
+	"description": "The Hud module for Madoku Craft.",
+	"authors": [
+		"Monkeyopolis"
+	],
+	"contact": {
+		"sources": "https://github.com/Monkeyopolis/Madoku-Craft-Hud"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/madoku-craft-hud/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"madoku.craft.hud.MadokuCraftHud"
+		],
+		"client": [
+			"madoku.craft.hud.client.MadokuCraftHudClient"
+		]
+	},
+	"depends": {
+		"fabricloader": "${loader_version}",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=25",
+		"fabric-api": "${fabric_api_version}",
+		"madoku-craft-core": "${core_version}"
+	}
+}
